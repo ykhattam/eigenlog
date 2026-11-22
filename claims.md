@@ -5,7 +5,7 @@ Unverified means untested. Contested means informed people disagree.
 
 ## Verified
 
-The map has 18 categories and 109 words. Checked by: counted by flatten() (ran it).
+The map has 20 categories and 165 words. Checked by: counted by flatten() (ran it).
 
 The code rejects a misspelt term. Checked by: define('inclusive reason') raises ValueError (ran it).
 

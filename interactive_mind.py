@@ -9,6 +9,13 @@ from datetime import date
 from pydantic import BaseModel, Field, ValidationError
 from eigenlog import Mind, WORLD_REFERENCES
 from ai_critic import critique, check_server, Dialogue
+from semantic import (
+    ensure_index,
+    relevant_entries,
+    format_context,
+    suggest_category,
+    feature_readiness,
+)
 
 CONFIG_FILE = ".eigenlog_config"
 DB_FILE = "eigenlog.db"
@@ -47,6 +54,7 @@ class PersistentMind(Mind):
         """)
         con.commit()
         con.close()
+        ensure_index(self.db_path)
         try:
             os.chmod(self.db_path, 0o600)
         except OSError:
@@ -139,6 +147,10 @@ class PersistentMind(Mind):
         self.save_entry_to_db(self.entries[-1])
         return entry_id
 
+    def relevant_entries(self, query, k=3, exclude_id=None):
+        """Locally ranked past entries, using SQLite FTS5 (no embeddings)."""
+        return relevant_entries(self.db_path, query, k=k, exclude_id=exclude_id)
+
 def load_config():
     if os.path.exists(CONFIG_FILE):
         try:
@@ -165,7 +177,9 @@ def main():
 
 def run():
     m = PersistentMind()
-    
+    status = feature_readiness(m)
+    print(f"-> {status['note']}")
+
     # Handle Frictionless Micro-Log CLI Arguments (eigenlog -q / quick)
     if len(sys.argv) > 1 and sys.argv[1] in ("-q", "--quick", "quick"):
         if len(sys.argv) < 3:
@@ -256,7 +270,15 @@ def run():
         if not observation_input:
             print("Observation cannot be empty.")
             continue
-            
+
+        related = m.relevant_entries(
+            f"{subject} {observation_input}", k=3,
+            exclude_id=last_entry["id"] if last_entry else None,
+        )
+        if related:
+            print("\n[Related past entries — context only]")
+            print(format_context(related, max_chars=160))
+
         epistemic_tag = input("Epistemic Tag: [1] Hypothesis (Default), [2] Subjective Truth [1/2]: ").strip()
         tag_str = "Subjective Truth" if epistemic_tag == '2' else "Hypothesis"
 
@@ -266,11 +288,20 @@ def run():
         
         entry_id = m.reflect(subject=subject, observation=observation, measure=measure, doubt=doubt)
         print(f"-> Logged reflection #{entry_id} under [{subject}]")
-        
+
+        if subject not in m.known():
+            hints = suggest_category(m, subject, limit=3)
+            if hints:
+                hint_text = ", ".join(
+                    f"{h['term']} -> {', '.join(h['categories'])} "
+                    f"[{h['confidence']} {h['score']:.2f}]" for h in hints
+                )
+                print(f"-> Map hints (heuristic, verify yourself; nothing stored): {hint_text}")
+
         if use_ai:
             label = "grammar & coherence review" if heat_level == 0 else "critical dialectic feedback"
             print(f"\n[Asking Local LLM for {label}...]")
-            feedback = critique(observation, subject, world_keys=m.world.keys(), heat_level=heat_level, epistemic_tag=tag_str)
+            feedback = critique(observation, subject, world_keys=m.world.keys(), heat_level=heat_level, epistemic_tag=tag_str, context_entries=related)
             print(f"Local LLM: {feedback}")
             dialogue = Dialogue(subject, heat_level=heat_level, epistemic_tag=tag_str, world_keys=m.world.keys())
             
@@ -291,7 +322,7 @@ def run():
                     break
                 elif choice == 'r':
                     print("\n[Re-generating critique...]")
-                    feedback = critique(observation, subject, world_keys=m.world.keys(), heat_level=heat_level, epistemic_tag=tag_str)
+                    feedback = critique(observation, subject, world_keys=m.world.keys(), heat_level=heat_level, epistemic_tag=tag_str, context_entries=related)
                     print(f"Local LLM: {feedback}\n")
                 elif choice.isdigit() and 1 <= int(choice) <= 5:
                     print(f"-> Telemetry recorded: Rating {choice}/5.\n")

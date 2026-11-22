@@ -1,0 +1,30 @@
+name: claim-drift
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pytest
+
+      - name: Run local tests
+        run: python -m pytest tests -q
+
+      - name: Fail if claims.md diverges from code reality
+        run: |
+          python post_claims.py
+          git diff --exit-code -- claims.md
+
+      - name: Guard against shrinking the claim register
+        run: |
+          python -c "import post_claims; assert len(post_claims.CLAIMS) >= 21, 'claim register shrank'"

@@ -58,7 +58,7 @@ CLAIMS = [
     ("A claim marked verified must carry a test and a source.", "verified", "claim('x', 'verified') raises ValueError", "ran it", verified_needs_working),
     ("No word in the map has a stray leading or trailing space.", "verified", "every word from flatten() equals its stripped form", "ran it", no_stray_spaces),
     ("The code does not model links between categories.", "verified", "Mind has no links attribute", "ran it", lambda: not hasattr(Mind(), "links")),
-    ("No function in the code addresses why we exist.", "verified", "the public methods are only the ones listed here", "ran it", lambda: PUBLIC == {"reflect", "claim", "define", "resolve_doubt", "surprise", "read", "open_doubts", "change", "human", "known", "orphans", "overlaps", "park", "pressure", "query", "save"}),
+    ("No function in the code addresses why we exist.", "verified", "the public methods are only the ones listed here", "ran it", lambda: PUBLIC == {"reflect", "claim", "define", "resolve_doubt", "surprise", "read", "get_last_entry", "open_doubts", "change", "human", "known", "orphans", "overlaps", "park", "pressure", "query", "save"}),
     ("The shipped demo log is invented, not a record of real days.", "verified", "the demo says so in its comments", "read the file", lambda: "invented" in open(os.path.abspath(__file__).replace("post_claims.py", "eigenlog.py")).read()),
     ("Careful analysis cuts some errors, such as unclear words and inconsistent claims.", "unverified", "compare logged errors before and after using the habits", "author", None),
     ("Careful analysis does not cut wrong premises or missing data.", "unverified", "the code accepts a wrong definition, which shows one case, not the general rule", "author", None),

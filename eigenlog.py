@@ -3,6 +3,7 @@ The shipped demo log is invented, not a record of real days.
 It keeps a map of categories, a log of reflections, a register of claims with honest statuses, and a record of what did not fit the map.
 """
 import copy
+import re
 import sqlite3
 from datetime import date
 import pandas as pd
@@ -75,6 +76,46 @@ def flatten(node):
     elif isinstance(node, str):
         yield node
 
+
+_NUM_PATTERN = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$")
+_RATIO_PATTERN = re.compile(
+    r"^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*/\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))$"
+)
+
+
+def _parse_measure(value):
+    """Return a float for a numeric measure, else None.
+
+    '8/10' is read as the fraction 0.8; a bare number is taken as-is.
+    Qualitative text and missing values are deliberately not guessed at.
+    """
+    if value is None:
+        return None
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return float(value) if pd.notna(value) else None
+    text = str(value).strip()
+    if not text or text.lower() in ("nan", "none", "n/a", "na"):
+        return None
+    match = _RATIO_PATTERN.match(text)
+    if match:
+        denominator = float(match.group(2))
+        return float(match.group(1)) / denominator if denominator else None
+    if _NUM_PATTERN.match(text):
+        return float(text)
+    return None
+
+
+def _numeric_measures(series):
+    """Return (numeric Series, dropped list) without silently losing text."""
+    numeric = series.map(_parse_measure)
+    dropped = [
+        {"index": int(idx), "measure": str(value)}
+        for idx, value in series.items()
+        if value is not None and pd.notna(value) and _parse_measure(value) is None
+    ]
+    return pd.to_numeric(numeric, errors="coerce"), dropped
+
+
 class Mind:
     def __init__(self, world=None):
         self.world = copy.deepcopy(WORLD if world is None else world)
@@ -132,7 +173,10 @@ class Mind:
 
     def change(self, subject):
         log = self.read(subject).sort_values("when")
-        return pd.to_numeric(log["measure"]).diff()
+        numeric, dropped = _numeric_measures(log["measure"])
+        out = numeric.diff()
+        out.attrs["dropped_measures"] = dropped
+        return out
 
     def human(self):
         return pd.DataFrame([HUMAN])
@@ -211,4 +255,8 @@ if __name__ == "__main__":
     mind.park("dreams")
     mind.surprise("example commute", expected="on time", actual="late")
     
+    numeric, dropped = _numeric_measures(pd.Series(["8/10", "calm", None, 5]))
+    assert numeric.iloc[0] == 0.8 and pd.isna(numeric.iloc[1]) and numeric.iloc[3] == 5.0
+    assert [d["measure"] for d in dropped] == ["calm"]
+
     print("All assertions passed. Eigenlog is ready.")

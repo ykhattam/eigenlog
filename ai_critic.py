@@ -3,19 +3,30 @@ Designed to support any local LLM server (Qwen, Llama, Mistral, etc.),
 enforcing epistemic friction, structural world references, and preventing echo chambers.
 """
 import os
+from urllib.parse import urlparse
 import requests
 
 from semantic import format_context, filter_context
 
-LMS_URL = os.getenv("LMS_URL", "http://127.0.0.1:8080/v1/chat/completions")
-# The local LLM server is configured to bind strictly to 127.0.0.1, ensuring no
-# external network exposure. Never point LMS_URL at a non-loopback address.
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+DEFAULT_LMS_URL = "http://127.0.0.1:8080/v1/chat/completions"
+
+
+def _loopback_only(url):
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or parsed.hostname not in LOOPBACK_HOSTS:
+        raise ValueError(
+            "LMS_URL must point to a loopback host (127.0.0.1, localhost, ::1); "
+            "reflections never leave this machine"
+        )
+    return url
+
+
+# Enforce the local-only promise: an env override cannot send reflections off-host.
+LMS_URL = _loopback_only(os.getenv("LMS_URL", DEFAULT_LMS_URL))
 # Model path is intentionally not hardcoded for other users: set EIGENLOG_MODEL
-# to your own GGUF, or run your own llama-server and set LMS_URL instead.
-LOCAL_MODEL_NAME = os.getenv(
-    "EIGENLOG_MODEL",
-    "/home/khattam/.local/share/oubliette/models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
-)
+# to the model name/alias served by your own loopback llama-server.
+LOCAL_MODEL_NAME = os.getenv("EIGENLOG_MODEL", "qwen2.5-coder-1.5b")
 
 def check_server():
     try:
@@ -82,7 +93,7 @@ class Dialogue:
             "max_tokens": min(self.reply_reserve, 512),
         }
         try:
-            r = requests.post(LMS_URL, json=payload, timeout=60)
+            r = requests.post(LMS_URL, json=payload, timeout=60, allow_redirects=False)
             if r.status_code != 200:
                 return f"[LLM Error: HTTP {r.status_code}]", warning
             choice = r.json()["choices"][0]
@@ -157,7 +168,7 @@ def critique(observation, subject="general", world_keys=None, heat_level=2, epis
         "max_tokens": 512
     }
     try:
-        r = requests.post(LMS_URL, json=payload, timeout=60)
+        r = requests.post(LMS_URL, json=payload, timeout=60, allow_redirects=False)
         if r.status_code == 200:
             data = r.json()
             choice = data["choices"][0]

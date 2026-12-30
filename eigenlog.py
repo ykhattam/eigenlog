@@ -124,7 +124,8 @@ class Mind:
         self.definitions = {}
 
     def reflect(self, subject, observation, measure=None, doubt=None, struggle=None, when=None):
-        entry = {"id": len(self.entries), "when": when or date.today().isoformat(), "subject": subject, "observation": observation, "measure": measure, "doubt": doubt, "struggle": struggle, "resolved": False}
+        next_id = max((e["id"] for e in self.entries), default=-1) + 1
+        entry = {"id": next_id, "when": when or date.today().isoformat(), "subject": subject, "observation": observation, "measure": measure, "doubt": doubt, "struggle": struggle, "resolved": False}
         self.entries.append(entry)
         return entry["id"]
 

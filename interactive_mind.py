@@ -17,8 +17,9 @@ from semantic import (
     feature_readiness,
 )
 
-CONFIG_FILE = ".eigenlog_config"
-DB_FILE = "eigenlog.db"
+ROOT = os.path.dirname(os.path.abspath(__file__))
+CONFIG_FILE = os.path.join(ROOT, ".eigenlog_config")
+DB_FILE = os.path.join(ROOT, "eigenlog.db")
 
 class LogEntry(BaseModel):
     id: int
@@ -132,7 +133,7 @@ class PersistentMind(Mind):
         validated = LogEntry(**entry)
         con = sqlite3.connect(self.db_path)
         con.execute("""
-            INSERT OR REPLACE INTO entries (id, when_date, subject, observation, measure, doubt, struggle, resolved)
+            INSERT INTO entries (id, when_date, subject, observation, measure, doubt, struggle, resolved)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """, (validated.id, validated.when, validated.subject, validated.observation, validated.measure, validated.doubt, validated.struggle, validated.resolved))
         con.commit()
@@ -315,17 +316,17 @@ def run():
                     print("-> Exiting feedback loop.\n")
                     break
                 elif choice == 'y':
-                    print("-> Telemetry recorded: Useful.\n")
+                    print("-> Noted: Useful (local only, no telemetry).\n")
                     break
                 elif choice == 'n':
-                    print("-> Telemetry recorded: Unhelpful.\n")
+                    print("-> Noted: Unhelpful (local only, no telemetry).\n")
                     break
                 elif choice == 'r':
                     print("\n[Re-generating critique...]")
                     feedback = critique(observation, subject, world_keys=m.world.keys(), heat_level=heat_level, epistemic_tag=tag_str, context_entries=related)
                     print(f"Local LLM: {feedback}\n")
                 elif choice.isdigit() and 1 <= int(choice) <= 5:
-                    print(f"-> Telemetry recorded: Rating {choice}/5.\n")
+                    print(f"-> Noted: Rating {choice}/5 (local only, no telemetry).\n")
                     break
                 else:
                     # Treat input as a direct dialogue/reply

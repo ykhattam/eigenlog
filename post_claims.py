@@ -69,7 +69,7 @@ CLAIMS = [
     ("Python and pandas practice with Claude made a good tool for reflection.", "unverified", "log real days for a month, then review", "author", None),
     ("Regular reflection helps make sense of an uncertain world.", "unverified", "self-report; no comparison made", "author", None),
     ("The map is meant to help me navigate.", "unverified", "an intention, not a result", "author", None),
-    ("The map includes value-laden words that are the author's own choices.", "contested", "for example 'evil', 'egoism > altruism', 'obsession'", "author", None),
+    ("The map includes value-laden words that are the author's own choices.", "contested", "for example 'resentment', 'egoism > altruism', 'obsession'", "author", None),
 ]
 
 if __name__ == "__main__":

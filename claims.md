@@ -49,4 +49,4 @@ A definition plus its applicability is wisdom. Checked by: accounts of wisdom di
 
 Writing, painting, sport, conversation and singing carry weight that logic does not. Checked by: depends on what 'weight' means (author).
 
-The map includes value-laden words that are the author's own choices. Checked by: for example 'evil', 'egoism > altruism', 'obsession' (author).
+The map includes value-laden words that are the author's own choices. Checked by: for example 'resentment', 'egoism > altruism', 'obsession' (author).

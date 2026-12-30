@@ -5,8 +5,13 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DIR/.."
 
-if [ ! -d .venv ]; then
-  echo "Creating venv…"
+if [ ! -x .venv/bin/python ]; then
+  if [ -d .venv ]; then
+    echo "Existing .venv has no usable interpreter; recreating…"
+    rm -rf .venv
+  else
+    echo "Creating venv…"
+  fi
   python3 -m venv .venv
   source .venv/bin/activate
   pip install --upgrade pip

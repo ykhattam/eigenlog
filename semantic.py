@@ -171,8 +171,12 @@ def relevant_entries(db_path, query, k=3, exclude_id=None):
             ORDER BY score ASC
             LIMIT ?
         """, (_fts_query(query), max(k + (1 if exclude_id is not None else 0), 0))).fetchall()
-    except sqlite3.OperationalError:
-        rows = []
+    except sqlite3.OperationalError as exc:
+        # Tolerate only FTS5 query syntax failures; re-raise schema/index errors.
+        if "fts5" in str(exc).lower() and "syntax" in str(exc).lower():
+            rows = []
+        else:
+            raise
     finally:
         con.close()
 

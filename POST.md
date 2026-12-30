@@ -13,9 +13,9 @@ I am acutely aware of the risks of AI-augmented introspection. An AI critic can 
 - Local LLM Integration: Powered by a local model (such as Qwen 2.5 Coder via llama-server) with adjustable Heat Dials (from gentle grammar & coherence review up to forensic adversarial challenge), supporting multi-turn stateful dialogues with explicit context truncation warnings and full multilingual support.
 - Cold Mode: A dedicated mode for raw, unchallenged logging or gentle copyediting, preserving the baseline of my unassisted mind.
 - Semantic Delta: When I log a subject I’ve recorded before, the tool surfaces my last entry and asks how my understanding has evolved, tracking dynamic progression over static categorization.
-- Data Sovereignty: True honesty requires absolute safety. A mind cannot be truly open if it fears a leak. Logs are stored in a locally locked SQLite database validated via Pydantic schemas (`LogEntry`) with owner-only permissions (0o600), completely ignored by version control. The code is public; the reflections remain strictly, cryptographically mine.
+- Data Sovereignty: True honesty requires absolute safety. A mind cannot be truly open if it fears a leak. Logs are stored in a locally locked SQLite database validated via Pydantic schemas (`LogEntry`) with owner-only permissions (0o600), completely ignored by version control. The code is public; the reflections remain strictly local and owner-only (`0o600`), stored unencrypted at rest — protection relies on full-disk encryption, not on application-level cryptography.
 
-The example log in the repository is invented. My own is empty until I add real days, so I have no conclusions yet. When I do, they will be inductive: probable, not proven. Deduction only tests them.
+The example days in `eigenlog.py` are invented, not a record of real days. My own log is empty until I add real days, so I have no conclusions yet. When I do, they will be inductive: probable, not proven. Deduction only tests them.
 
 One question I cannot settle with the same tools: what shapes the lenses I use?
 

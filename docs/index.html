@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eigenlog — a local-first mirror for your own thinking</title>
+  <meta name="description" content="Eigenlog is a local-first, private reflection journal: Python Mind API, interactive CLI, NiceGUI localhost web UI, SQLite FTS5 retrieval, and a verified claims register checked in CI.">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <style>
+    @font-face {
+      font-family: "Outfit";
+      src: url("assets/fonts/Outfit%5Bwght%5D.ttf") format("truetype");
+      font-weight: 100 900; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("assets/fonts/PlusJakartaSans%5Bwght%5D.ttf") format("truetype");
+      font-weight: 200 800; font-style: normal; font-display: swap;
+    }
+    :root {
+      --paper: #f4f3ee;
+      --surface: #fdfcf8;
+      --ink: #2f4356;
+      --ink-dim: #5b6a77;
+      --line: #d9d9d2;
+      --line-2: #eae9e2;
+      --fill: #ffffff;
+      --ok: #3f7d5a;
+      --font: "Outfit", "Plus Jakarta Sans", "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; padding: 0 18px 64px;
+      background: var(--paper); color: var(--ink);
+      font-family: var(--font); font-size: 15px; line-height: 1.6;
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    }
+    a { color: var(--ink); }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .shell { max-width: 1060px; margin: 0 auto; }
+    .masthead { text-align: center; padding: 48px 0 30px; }
+    .brand { width: 156px; height: 156px; object-fit: contain; display: block; margin: 0 auto 12px; }
+    h1 { font-size: 2rem; font-weight: 700; letter-spacing: 0.01em; margin: 0 0 8px; }
+    .tagline { font-size: 1.05rem; color: var(--ink-dim); margin: 0 auto 18px; max-width: 620px; }
+    .privacy-note {
+      color: var(--ink-dim); font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase; margin: 0;
+    }
+    .cta { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 10px; padding: 10px 20px; text-decoration: none;
+      font-family: var(--font); font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      border: 1px solid var(--ink); background: var(--ink); color: #fff;
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn:hover { background: #41586e; }
+    .btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
+    .btn.secondary:hover { background: var(--line-2); }
+    section.card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 16px; padding: 26px; margin-bottom: 22px;
+    }
+    h2 {
+      margin: 0 0 16px; font-size: 1rem; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .hint { color: var(--ink-dim); font-size: 0.86rem; margin: 0 0 18px; }
+    .shots { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; align-items: start; }
+    figure { margin: 0; }
+    figure img {
+      width: 100%; height: auto; display: block;
+      border: 1px solid var(--line); border-radius: 12px; background: var(--fill);
+    }
+    figcaption { color: var(--ink-dim); font-size: 0.78rem; margin-top: 8px; text-align: center; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .feature {
+      background: var(--fill); border: 1px solid var(--line-2);
+      border-radius: 10px; padding: 16px 18px;
+    }
+    .feature h3 { margin: 0 0 6px; font-size: 0.88rem; font-weight: 700; }
+    .feature p { margin: 0; font-size: 0.86rem; color: var(--ink-dim); }
+    .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .stat {
+      border: 1px solid var(--line); background: var(--fill);
+      border-radius: 10px; padding: 10px 16px; min-width: 150px;
+    }
+    .stat strong { display: block; font-size: 1.15rem; }
+    .stat span { font-size: 0.76rem; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+    pre {
+      background: var(--ink); color: #f4f3ee; border-radius: 10px;
+      padding: 16px 18px; overflow-x: auto; font-size: 0.84rem; line-height: 1.6;
+      margin: 0;
+    }
+    code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+    .notice {
+      border-left: 3px solid var(--ink); background: var(--fill);
+      padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 0.86rem;
+      color: var(--ink-dim); margin-top: 16px;
+    }
+    footer {
+      margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line);
+      font-size: 0.72rem; color: var(--ink-dim); letter-spacing: 0.06em;
+      text-transform: uppercase; text-align: center;
+    }
+    footer a { text-decoration: none; border-bottom: 1px solid var(--line); }
+    @media (max-width: 820px) {
+      .shots, .grid { grid-template-columns: 1fr; }
+      .masthead { padding: 30px 0 22px; }
+      .brand { width: 120px; height: 120px; }
+      section.card { padding: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <img class="brand" src="assets/logo.jpg" alt="Eigenlog geometric emblem">
+      <h1>eigenlog</h1>
+      <p class="tagline">A quiet, local-first mirror for reflecting with care — from the German <em>eigen</em>, “own”: a map of your own categories.</p>
+      <p class="privacy-note">Owner-only 0o600 SQLite · 127.0.0.1 only · stored unencrypted · no cloud, no telemetry</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/ykhattam/eigenlog">View source on GitHub</a>
+        <a class="btn secondary" href="#run">Run locally</a>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="ui-heading">
+      <h2 id="ui-heading">The interface</h2>
+      <p class="hint">A NiceGUI web app bound strictly to <code>127.0.0.1:5000</code>, with local variable fonts, no CDN and no external assets. This page is a static showcase — no reflection data is collected or stored here.</p>
+      <div class="shots">
+        <figure>
+          <img src="assets/ui-desktop.png" alt="Eigenlog desktop web UI showing the reflection form, local LLM critic, world map, and side rail">
+          <figcaption>Desktop — reflection form, local critic, and 20-category world map</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/ui-mobile.png" alt="Eigenlog mobile web UI stacked into a single column">
+          <figcaption>Mobile — single-column responsive layout</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="features-heading">
+      <h2 id="features-heading">What it does</h2>
+      <div class="grid">
+        <div class="feature">
+          <h3>Three ways to write</h3>
+          <p>Python <code>Mind</code> API, an interactive terminal practice (<code>interactive_mind.py</code>), and the localhost web UI (<code>web/run.sh</code>).</p>
+        </div>
+        <div class="feature">
+          <h3>Local retrieval, no embeddings</h3>
+          <p>SQLite FTS5 BM25 ranking via sync triggers, substring fallback, and advisory ontology hints — all in one <code>0o600</code> database.</p>
+        </div>
+        <div class="feature">
+          <h3>Epistemic guardrails</h3>
+          <p>Hypothesis vs Subjective Truth tagging (shielded from critique), Cold Mode, and heat dials from gentle grammar review to adversarial challenge via loopback <code>llama-server</code>.</p>
+        </div>
+        <div class="feature">
+          <h3>Honest readiness</h3>
+          <p>Drift detection stays explicitly deferred until 30 real entries, so a handful of days are never presented as signal.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="evidence-heading">
+      <h2 id="evidence-heading">Verified, not asserted</h2>
+      <p class="hint">Every substantive claim in <code>claims.md</code> is classified verified, unverified, or contested. The 11 verified claims execute real checks; CI fails if the register drifts from the code or shrinks.</p>
+      <div class="stats">
+        <div class="stat"><strong>24 / 24</strong><span>pytest passing</span></div>
+        <div class="stat"><strong>21</strong><span>registered claims</span></div>
+        <div class="stat"><strong>11 · 6 · 4</strong><span>verified · unverified · contested</span></div>
+        <div class="stat"><strong>0 / 30</strong><span>real entries — drift deferred</span></div>
+      </div>
+      <div class="notice">This project is a tool and an engineering artifact, not a deployed service. The example days in <code>eigenlog.py</code> are invented; the author’s own log is empty until real days are added, so no conclusions are claimed yet.</div>
+    </section>
+
+    <section class="card" id="run" aria-labelledby="run-heading">
+      <h2 id="run-heading">Run it on your machine</h2>
+      <pre><code>git clone https://github.com/ykhattam/eigenlog.git
+cd eigenlog
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+bash web/run.sh          # http://127.0.0.1:5000
+# or: python3 interactive_mind.py</code></pre>
+      <div class="notice"><strong>Privacy boundary:</strong> reflections are stored unencrypted with owner-only (<code>0o600</code>) permissions — encryption at rest relies on full-disk encryption (LUKS / FileVault / BitLocker). The optional local critic needs <code>llama-server</code> on <code>127.0.0.1:8080</code>; <code>LMS_URL</code> rejects non-loopback hosts and redirects, so entries cannot be sent off-host.</div>
+    </section>
+
+    <footer>
+      <a href="https://github.com/ykhattam/eigenlog">GitHub</a> ·
+      <a href="https://github.com/ykhattam/eigenlog/blob/main/README.md">README</a> ·
+      <a href="https://github.com/ykhattam/eigenlog/blob/main/POST.md">POST</a> ·
+      <a href="https://github.com/ykhattam/eigenlog/blob/main/claims.md">claims.md</a> ·
+      MIT · fonts under OFL (<a href="assets/fonts/OFL-Outfit.txt">Outfit</a>, <a href="assets/fonts/OFL-PlusJakarta.txt">Plus Jakarta Sans</a>)
+    </footer>
+  </main>
+</body>
+</html>
